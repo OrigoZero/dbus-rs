@@ -1,7 +1,7 @@
 extern crate pkg_config;
 use std::error::Error;
 
-#[cfg(feature = "vendored")]
+#[cfg(all(feature = "vendored", not(feature = "dlopen")))]
 mod build_vendored;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // See https://github.com/joshtriplett/metadeps/issues/9 for why we don't use
     // metadeps here, but instead keep this manually in sync with Cargo.toml.
-    #[cfg(not(feature = "vendored"))]
+    #[cfg(not(any(feature = "vendored", feature = "dlopen")))]
     if let Err(e) = pkg_config::Config::new().atleast_version("1.6").probe("dbus-1") {
         eprintln!("pkg_config failed: {}", e);
         eprintln!(
@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         panic!();
     }
 
-    #[cfg(feature = "vendored")]
+    #[cfg(all(feature = "vendored", not(feature = "dlopen")))]
     build_vendored::build_libdbus()?;
     Ok(())
 }
