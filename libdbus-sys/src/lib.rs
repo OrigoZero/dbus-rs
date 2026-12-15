@@ -1,5 +1,28 @@
 use std::os::raw::{c_void, c_char, c_uint, c_int, c_long};
 
+/// The shared library libdbus's functions come from.
+pub const LIBRARY: &str = "libdbus-1.so.3";
+
+#[cfg(feature = "dlopen")]
+#[macro_use]
+mod dynamic;
+
+#[cfg(feature = "dlopen")]
+pub use dynamic::is_available;
+
+/// Whether libdbus is loaded: always `true` in a build that links it.
+#[cfg(not(feature = "dlopen"))]
+pub fn is_available() -> bool {
+    true
+}
+
+/// The libdbus function declarations, linked at build time.
+#[cfg(not(feature = "dlopen"))]
+macro_rules! functions {
+    ($($item:tt)*) => { extern "C" { $($item)* } };
+}
+
+
 pub type DBusConnection = c_void;
 pub type DBusMessage = c_void;
 pub type DBusWatch = c_void;
@@ -165,7 +188,7 @@ pub struct DBusObjectPathVTable {
     pub dbus_internal_pad4: Option<extern "C" fn()>,
 }
 
-extern "C" {
+functions! {
     pub fn dbus_bus_get_private(t: DBusBusType, error: *mut DBusError) -> *mut DBusConnection;
     pub fn dbus_bus_get_unique_name(conn: *mut DBusConnection) -> *const c_char;
     pub fn dbus_bus_request_name(conn: *mut DBusConnection, name: *const c_char,
@@ -220,7 +243,6 @@ extern "C" {
 
     pub fn dbus_error_init(error: *mut DBusError);
     pub fn dbus_error_free(error: *mut DBusError);
-    pub fn dbus_set_error(error: *mut DBusError, name: *const c_char, message: *const c_char, ...);
     pub fn dbus_set_error_from_message(error: *mut DBusError, message: *mut DBusMessage) -> u32;
 
     pub fn dbus_message_new_method_call(destination: *const c_char, path: *const c_char,
@@ -331,4 +353,8 @@ extern "C" {
 
     pub fn dbus_try_get_local_machine_id(error: *mut DBusError) -> *mut c_char;
     pub fn dbus_get_local_machine_id() -> *mut c_char;
+}
+
+functions! {
+    pub fn dbus_set_error(error: *mut DBusError, name: *const c_char, message: *const c_char, ...);
 }

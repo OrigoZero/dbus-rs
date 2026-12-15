@@ -9,3 +9,13 @@ As an option, libdbus can be built from source and included in the final executa
 
 The `vendored` feature is the current recommended way to cross compile dbus-rs, although some other methods are mentioned [here](https://github.com/diwic/dbus-rs/blob/master/libdbus-sys/cross_compile.md).
 
+
+## The `dlopen` feature
+
+With `dlopen`, the crate links no library. The first call opens
+`libdbus-1.so.3` with `dlopen`, and each function looks its symbol up on its
+first call, so a program built this way starts on a system without libdbus.
+`libdbus_sys::is_available()` answers whether the library loaded; every
+libdbus function panics where it is `false`, so a caller asks it first.
+`dbus_set_error`, a variadic function, takes its fixed arguments. Without the
+feature, `is_available()` is always `true`.

@@ -21,6 +21,11 @@ exclude = ["/vendor/dbus/tools/", "/vendor/dbus/test/", "/vendor/dbus/maint/"]
 default = ["pkg-config"]
 # Provide vendoring as an option, which will compile libdbus from source for the target
 vendored = ["cc"]
+# Link no library: load libdbus-1.so.3 with dlopen on first use (src/dynamic.rs).
+dlopen = ["libc"]
+
+[dependencies]
+libc = { version = "0.2", optional = true }
 
 [build-dependencies]
 pkg-config = {version = "0.3", optional = true}
